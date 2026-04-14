@@ -1,12 +1,17 @@
 package com.felgoriz.restaurantfinder.infrastructure.config;
 
+import com.felgoriz.restaurantfinder.application.port.in.SignInUserUseCase;
 import com.felgoriz.restaurantfinder.application.port.in.SignUpUserUseCase;
 import com.felgoriz.restaurantfinder.application.port.out.persistence.UserRepository;
 import com.felgoriz.restaurantfinder.application.port.out.security.PasswordHasher;
+import com.felgoriz.restaurantfinder.application.port.out.security.TokenGenerator;
+import com.felgoriz.restaurantfinder.application.service.SignInUserService;
 import com.felgoriz.restaurantfinder.application.service.SignUpUserService;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaUserRepository;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaUserSpringDataRepository;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.security.BcryptPasswordHasher;
+import com.felgoriz.restaurantfinder.infrastructure.adapter.out.security.JwtTokenGenerator;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.context.annotation.Bean;
@@ -16,12 +21,24 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+
 @ComponentScan("com.felgoriz.restaurantfinder.infrastructure.adapter.in.rest.controller")
 @EnableJpaRepositories("com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository")
 @EntityScan("com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.entity")
 @Import(SecurityConfig.class)
 @SpringBootApplication
 public class SpringAppConfig {
+
+  private static final String ALGORITHM_NAME = "HmacSHA256";
+
+  @Value("${security.jwt.secret}")
+  String jwtSecret;
+
+  @Value("${security.jwt.expiration-time}")
+  long jwtExpirationTime;
 
   @Bean
   public UserRepository userRepository(JpaUserSpringDataRepository jpaUserSpringDataRepository) {
@@ -36,6 +53,22 @@ public class SpringAppConfig {
   @Bean
   public PasswordHasher passwordHasher(PasswordEncoder passwordEncoder) {
     return new BcryptPasswordHasher(passwordEncoder);
+  }
+
+  @Bean
+  public SecretKey secretKey() {
+    return new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), ALGORITHM_NAME);
+  }
+
+  @Bean
+  public TokenGenerator tokenGenerator(SecretKey secretKey) {
+    return new JwtTokenGenerator(secretKey, jwtExpirationTime);
+  }
+
+  @Bean
+  public SignInUserUseCase signInUserUseCase(UserRepository userRepository, PasswordHasher passwordHasher,
+                                             TokenGenerator tokenGenerator) {
+    return new SignInUserService(userRepository, passwordHasher, tokenGenerator);
   }
 
   @Bean

@@ -11,6 +11,7 @@ public class UserMapper {
     return User.builder()
         .id(entity.getId())
         .username(entity.getUsername())
+        .password(entity.getPassword())
         .build();
   }
 

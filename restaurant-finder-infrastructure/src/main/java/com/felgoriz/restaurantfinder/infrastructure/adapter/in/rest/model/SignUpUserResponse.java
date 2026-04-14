@@ -9,12 +9,10 @@ import lombok.Getter;
 public class SignUpUserResponse {
 
   private Long id;
-  private String username;
 
   public static SignUpUserResponse fromUser(User user) {
     return SignUpUserResponse.builder()
         .id(user.getId())
-        .username(user.getUsername())
         .build();
   }
 

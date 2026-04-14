@@ -1,6 +1,7 @@
 package com.felgoriz.restaurantfinder.infrastructure.adapter.in.rest.controller.exception;
 
 import com.felgoriz.restaurantfinder.domain.Error;
+import com.felgoriz.restaurantfinder.domain.exception.InvalidCredentialsException;
 import com.felgoriz.restaurantfinder.domain.exception.UserAlreadyRegisteredException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -20,6 +21,12 @@ public class GlobalExceptionHandler {
   ResponseEntity<?> handleUserAlreadyRegistered(UserAlreadyRegisteredException e) {
     log.error("User already registered error", e);
     return ResponseEntity.status(HttpStatus.CONFLICT).body(Error.builder().message(e.getMessage()).build());
+  }
+
+  @ExceptionHandler(InvalidCredentialsException.class)
+  ResponseEntity<?> handleInvalidCredentials(InvalidCredentialsException e) {
+    log.error("Invalid credentials error", e);
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Error.builder().message(e.getMessage()).build());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -19,7 +19,7 @@ public class SignUpUserRequest {
   public static User toUser(SignUpUserRequest signUpUserRequest) {
     return User.builder()
         .username(signUpUserRequest.getUsername())
-        .password(signUpUserRequest.password)
+        .password(signUpUserRequest.getPassword())
         .build();
   }
 
