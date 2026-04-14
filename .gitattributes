@@ -1,0 +1,14 @@
+# Set default behavior for text files
+* text=auto
+
+# Force LF for specific file types (e.g., shell scripts)
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Force CRLF for Windows-specific scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Denote binary files that should not be modified
+*.png binary
+*.jpg binary
