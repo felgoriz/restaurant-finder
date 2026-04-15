@@ -6,4 +6,6 @@ public interface TokenGenerator {
 
   String generate(User user);
 
+  String getSubject(String accessToken);
+
 }

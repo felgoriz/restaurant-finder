@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @Builder
@@ -29,9 +29,11 @@ public class UserEntity {
   private String password;
 
   @CreationTimestamp
-  private LocalDateTime createdAt;
+  @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP")
+  private Instant createdAt;
 
   @UpdateTimestamp
-  private LocalDateTime updatedAt;
+  @Column(nullable = false, columnDefinition = "TIMESTAMP")
+  private Instant updatedAt;
 
 }

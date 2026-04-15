@@ -1,12 +1,17 @@
 package com.felgoriz.restaurantfinder.infrastructure.config;
 
+import com.felgoriz.restaurantfinder.application.port.in.FindUserTransactionsUseCase;
 import com.felgoriz.restaurantfinder.application.port.in.SignInUserUseCase;
 import com.felgoriz.restaurantfinder.application.port.in.SignUpUserUseCase;
+import com.felgoriz.restaurantfinder.application.port.out.persistence.TransactionRepository;
 import com.felgoriz.restaurantfinder.application.port.out.persistence.UserRepository;
 import com.felgoriz.restaurantfinder.application.port.out.security.PasswordHasher;
 import com.felgoriz.restaurantfinder.application.port.out.security.TokenGenerator;
+import com.felgoriz.restaurantfinder.application.service.FindUserTransactionsService;
 import com.felgoriz.restaurantfinder.application.service.SignInUserService;
 import com.felgoriz.restaurantfinder.application.service.SignUpUserService;
+import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaTransactionRepository;
+import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaTransactionSpringDataRepository;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaUserRepository;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository.JpaUserSpringDataRepository;
 import com.felgoriz.restaurantfinder.infrastructure.adapter.out.security.BcryptPasswordHasher;
@@ -28,7 +33,7 @@ import java.nio.charset.StandardCharsets;
 @ComponentScan("com.felgoriz.restaurantfinder.infrastructure.adapter.in.rest.controller")
 @EnableJpaRepositories("com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.repository")
 @EntityScan("com.felgoriz.restaurantfinder.infrastructure.adapter.out.persistence.entity")
-@Import(SecurityConfig.class)
+@Import({JwtAuthFilter.class, SecurityConfig.class})
 @SpringBootApplication
 public class SpringAppConfig {
 
@@ -39,6 +44,12 @@ public class SpringAppConfig {
 
   @Value("${security.jwt.expiration-time}")
   long jwtExpirationTime;
+
+  @Bean
+  public TransactionRepository transactionRepository(
+      JpaTransactionSpringDataRepository jpaTransactionSpringDataRepository) {
+    return new JpaTransactionRepository(jpaTransactionSpringDataRepository);
+  }
 
   @Bean
   public UserRepository userRepository(JpaUserSpringDataRepository jpaUserSpringDataRepository) {
@@ -66,14 +77,21 @@ public class SpringAppConfig {
   }
 
   @Bean
-  public SignInUserUseCase signInUserUseCase(UserRepository userRepository, PasswordHasher passwordHasher,
-                                             TokenGenerator tokenGenerator) {
-    return new SignInUserService(userRepository, passwordHasher, tokenGenerator);
+  public FindUserTransactionsUseCase findUserTransactionsUseCase(TransactionRepository transactionRepository) {
+    return new FindUserTransactionsService(transactionRepository);
   }
 
   @Bean
-  public SignUpUserUseCase signUpUserUseCase(UserRepository userRepository, PasswordHasher passwordHasher) {
-    return new SignUpUserService(userRepository, passwordHasher);
+  public SignInUserUseCase signInUserUseCase(UserRepository userRepository, PasswordHasher passwordHasher,
+                                             TokenGenerator tokenGenerator,
+                                             TransactionRepository transactionRepository) {
+    return new SignInUserService(userRepository, passwordHasher, tokenGenerator, transactionRepository);
+  }
+
+  @Bean
+  public SignUpUserUseCase signUpUserUseCase(UserRepository userRepository, PasswordHasher passwordHasher,
+                                             TransactionRepository transactionRepository) {
+    return new SignUpUserService(userRepository, passwordHasher, transactionRepository);
   }
 
 }

@@ -27,4 +27,14 @@ public class JwtTokenGenerator implements TokenGenerator {
         .compact();
   }
 
+  @Override
+  public String getSubject(String accessToken) {
+    return Jwts.parser()
+        .verifyWith(secretKey)
+        .build()
+        .parseSignedClaims(accessToken)
+        .getPayload()
+        .getSubject();
+  }
+
 }
